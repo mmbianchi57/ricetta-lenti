@@ -1,0 +1,740 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ricetta Lenti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single A4 prescription sheet on a cool clinical ground; toolbar above, hidden in print */
+:root{
+  --ground:#e7ecef; --paper:#ffffff; --ink:#15212b; --muted:#5c6b77; --line:#2a3944; --hair:#c9d3da;
+  --accent:#1f6f8b; --accent-soft:#e3f0f5; --field:#f4f8fa; --plate:#e4e7ea; --plate-ink:#4a5560; --neg:#c0262d;
+  --f-body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#0f171c; --paper:#18232a; --ink:#e4ecf0; --muted:#93a4b0; --line:#9fb2bf; --hair:#33444f;
+  --accent:#6cc0dc; --accent-soft:#1d3440; --field:#1f2d35; --plate:#2a3740; --plate-ink:#c3cfd8; --neg:#ff8a85; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#0f171c; --paper:#18232a; --ink:#e4ecf0; --muted:#93a4b0; --line:#9fb2bf; --hair:#33444f;
+  --accent:#6cc0dc; --accent-soft:#1d3440; --field:#1f2d35; --plate:#2a3740; --plate-ink:#c3cfd8; --neg:#ff8a85; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.4;padding:20px 16px 48px;margin:0}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .sp{flex:1}
+button{font:inherit;font-size:14px;font-weight:500;padding:8px 14px;border-radius:6px;border:1px solid var(--hair);background:var(--paper);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.hint{font-size:13px;color:var(--muted)}
+.cutline{display:none}
+.fmt{display:inline-flex;align-items:center;border:1px solid var(--hair);border-radius:6px;background:var(--paper);overflow:hidden;font-size:14px}
+.fmt-l{padding:0 8px 0 10px;color:var(--muted);font-size:13px}
+.fmt label{display:flex;align-items:center;gap:4px;padding:7px 10px;cursor:pointer;border-left:1px solid var(--hair)}
+.fmt label:has(input:checked){background:var(--accent-soft);font-weight:600}
+.fmt input{accent-color:var(--accent);margin:0}
+
+.editor{background:var(--paper);border:1px solid var(--hair);border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.editor label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.editor input{font:inherit;font-size:15px;text-transform:none;letter-spacing:0;padding:7px 9px;border:1px solid var(--hair);border-radius:5px;background:var(--field);color:var(--ink)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px}
+.toast button{padding:4px 10px;font-size:13px;background:transparent;color:var(--paper);border-color:var(--paper)}
+.archive{background:var(--paper);border:1px solid var(--hair);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.arch-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.arch-top input{flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid var(--hair);border-radius:5px;background:var(--field);color:var(--ink)}
+.arch-list{display:flex;flex-direction:column;max-height:320px;overflow-y:auto;border-top:1px solid var(--hair)}
+.arow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 2px;border-bottom:1px solid var(--hair)}
+.arow .who{flex:1;min-width:160px;font-weight:600}
+.arow .when{font-family:var(--f-num);font-size:13px;color:var(--muted)}
+.arow.cur{background:var(--accent-soft)}
+.arow button{padding:5px 10px;font-size:13px}
+.arow button.del.armed{border-color:#b3261e;color:#b3261e}
+.empty{padding:14px 2px;color:var(--muted);font-size:14px}
+.arch-foot{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.folder{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filebtn{font-size:14px;font-weight:500;padding:8px 14px;border-radius:6px;border:1px solid var(--hair);background:var(--paper);color:var(--ink);cursor:pointer}
+.sheet{background:var(--paper);border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(20,40,55,.10);padding:clamp(18px,5vw,48px);display:flex;flex-direction:column;gap:22px}
+
+.head{display:flex;flex-wrap:wrap;gap:18px 32px;justify-content:space-between}
+.doc{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:600}
+.doc .name{font-size:18px;font-weight:700}
+.patient{flex:1;min-width:240px;max-width:380px;display:flex;flex-direction:column;gap:6px;padding-top:6px}
+.patient .sal{font-size:15px}
+#p-name{font-size:21px;font-weight:600;letter-spacing:.01em;text-transform:capitalize;padding:6px 2px}
+#p-name::placeholder{font-size:15px;font-weight:400;text-transform:none}
+
+input.line,select.line{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 2px;width:100%}
+select.line{width:auto;border-bottom-color:transparent;padding-left:0;cursor:pointer}
+.rxtitle{margin:28px 0 0;text-align:center;font-size:26px;font-weight:800;letter-spacing:.14em;color:var(--ink);text-wrap:balance}
+.date{display:flex;align-items:baseline;gap:8px;font-weight:700;max-width:280px;position:relative}
+.date input.line{font-weight:400;font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.date .cal{align-self:center;padding:4px 6px;line-height:0;color:var(--muted);background:transparent;border-color:transparent}
+.date .cal:hover{color:var(--accent)}
+.date-iso{position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+select.dsel option{color:var(--ink)}
+select.dsel option.neg{color:var(--neg)}
+select.dsel.neg,input.man.neg{color:var(--neg)!important}
+
+.sys{display:flex;justify-content:center;gap:28px;font-size:13px;font-weight:600;letter-spacing:.08em}
+.sys label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.sys input{width:16px;height:16px;accent-color:var(--accent)}
+
+.dials{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dial{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.dial svg{width:100%;max-width:300px;height:auto}
+.dial .cap{font-size:12px;font-weight:700;letter-spacing:.1em}
+.dial .val{font-family:var(--f-num);font-size:12px;color:var(--accent);min-height:1em}
+.tk{stroke:var(--line);stroke-width:.6}
+.tk.big{stroke-width:1}
+.arc{fill:none;stroke:var(--line);stroke-width:1}
+.lbl{fill:var(--ink);font-family:var(--f-num);font-size:8px}
+.axis{stroke:var(--accent);stroke-width:2;stroke-linecap:round}
+
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:0}
+thead th{font-weight:600;font-size:14px;padding:7px 2px}
+thead tr.eye th{font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:700;border-bottom-color:var(--hair)}
+tr.rowlbl td{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;padding:5px 2px;background:var(--accent-soft);border-bottom-color:var(--hair)}
+td.c{position:relative}
+td.c input{width:100%;border:0;background:transparent;color:var(--ink);font-family:var(--f-num);font-size:15px;text-align:center;padding:14px 2px;font-variant-numeric:tabular-nums}
+td.c input::placeholder{color:var(--hair)}
+td.c select{width:100%;border:0;background:transparent;color:var(--ink);font-family:var(--f-num);font-size:15px;text-align:center;text-align-last:center;padding:14px 2px;font-variant-numeric:tabular-nums;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 10px) 50%,calc(100% - 6px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+td.c select option{background:var(--paper);color:var(--ink)}
+td.sep{border-left-width:2px}
+tr.rowlbl td{position:relative}
+.rowx{position:absolute;right:4px;top:50%;transform:translateY(-50%);padding:1px 8px;font-size:12px;font-weight:600;letter-spacing:0;border-radius:4px;background:var(--paper);color:var(--muted);border:1px solid var(--hair)}
+.rowx:hover{color:#b3261e;border-color:#b3261e}
+.prism .rowx{position:static;transform:none;margin-left:auto}
+tr.gone{display:none}
+.restore{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.restore[hidden]{display:none}
+.restore button{padding:3px 10px;font-size:13px}
+.prism td{padding:8px 10px;font-size:14px;font-weight:600}
+.pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pr select,.pr input.man{font-family:var(--f-num);font-weight:400;font-size:14px;border:0;border-bottom:1px solid var(--hair);background:transparent;color:var(--ink);padding:4px 2px;cursor:pointer}
+.pr .psel,.pr input.man{width:72px}
+.pr .pbase{flex:1;min-width:120px;font-family:var(--f-body)}
+.pr select option{background:var(--paper);color:var(--ink)}
+
+.adds{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.add{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.add select,.add input.man{width:90px;font-family:var(--f-num);font-size:14px;padding:5px 6px;border:1px solid var(--hair);border-radius:5px;background:var(--field);color:var(--ink);text-align:center}
+
+.notes{display:flex;flex-direction:column;gap:4px}
+.notes span,.notes label{font-size:15px}
+.notes-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.note-tipi{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.note-tipi .chip{padding:4px 11px;font-size:13px;font-weight:600;letter-spacing:.03em;border-radius:999px;background:var(--field);border:1px solid var(--hair);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.note-tipi .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.note-tipi .chip .x{font-weight:400;opacity:.7;padding:0 2px}
+.note-tipi .chip .x:hover{opacity:1}
+.note-tipi .addv{padding:4px 10px;font-size:13px;border-style:dashed;border-radius:999px;background:transparent;color:var(--muted)}
+.note-tipi input{font:inherit;font-size:13px;padding:4px 8px;border:1px solid var(--hair);border-radius:6px;background:var(--field);color:var(--ink);width:150px;text-transform:uppercase}
+.notes textarea{font:inherit;color:var(--ink);border:0;background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);line-height:32px;min-height:96px;resize:vertical;padding:0 2px;width:100%}
+
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px}
+.centro{display:inline-flex;flex-direction:column;padding:10px 18px 10px 15px;border-radius:12px;background:var(--plate);color:var(--plate-ink);font-size:17px;font-weight:700;line-height:1.08;letter-spacing:.01em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.centro span{display:block}
+.sign{min-width:220px;text-align:center;font-size:14px;font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding-top:4px;margin-top:40px}
+
+@media (max-width:480px){
+  td.c input,td.c select{font-size:13px;padding:12px 0}
+  thead th{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media print{
+  :root{--paper:#fff;--ink:#000;--line:#000;--hair:#999;--accent:#000;--accent-soft:transparent;--muted:#333;--plate:#e4e7ea;--plate-ink:#4a5560;--neg:#c0262d;color-scheme:light}
+  body{background:#fff;padding:0}
+  .toolbar,.editor,.hint,.adds,.archive,.toast,.rowx,.restore,.note-tipi{display:none!important}
+  .sheet{box-shadow:none;padding:0;border-radius:0;gap:10px;font-size:12px}
+  .wrap{max-width:none;gap:0}
+  /* compact layout so the whole prescription fits one A4 sheet */
+  .doc{font-size:11px}.doc .name{font-size:15px}
+  .patient{padding-top:0;gap:2px}
+  #p-name{font-size:18px;padding:2px}
+  .rxtitle{font-size:20px;margin-top:22mm}
+  .date{font-size:12px}
+  .sys{font-size:11px}
+  .dial svg{max-width:190px}
+  .dial .cap{font-size:10px}.dial .val{display:none}
+  thead th{padding:3px 2px;font-size:12px}
+  thead tr.eye th{font-size:9px}
+  tr.rowlbl td{padding:2px;font-size:10px}
+  td.c input,td.c select{padding:6px 2px;font-size:13px}
+  .prism td{padding:4px 8px;font-size:12px}
+  .pr select,.pr input.man{font-size:12px;padding:2px}
+  .notes span,.notes label{font-size:12px}
+  .notes textarea{line-height:24px;min-height:72px;background:repeating-linear-gradient(transparent 0 23px,var(--line) 23px 24px);overflow:hidden;resize:none}
+  .centro{font-size:13px;padding:7px 13px 7px 11px;border-radius:10px}
+  .sign{margin-top:24px;font-size:12px}
+  .foot,.sheet,table{break-inside:avoid}
+  /* A5 landscape = top half of an A4 sheet: everything packed into 210×148 mm, then a cut line */
+  body.fmt-a5{position:relative}
+  .fmt-a5 .sheet{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"head head head" "date title sys" "dials dials dials" "table table table" "notes notes notes" "foot foot foot";gap:1.6mm 6mm;align-items:start;font-size:10px}
+  .fmt-a5 .head{grid-area:head;gap:4mm 10mm}
+  .fmt-a5 .doc{font-size:9px}.fmt-a5 .doc .name{font-size:12px}
+  .fmt-a5 .patient{max-width:95mm;min-width:0;font-size:11px}
+  .fmt-a5 .patient .sal,.fmt-a5 .patient input{font-size:11px}
+  .fmt-a5 #p-name{font-size:14px;padding:1px 2px}
+  .fmt-a5 .rxtitle{grid-area:title;margin:0;font-size:15px;align-self:center}
+  .fmt-a5 .date{grid-area:date;font-size:10px;align-self:center}
+  .fmt-a5 .date input{font-size:10px}
+  .fmt-a5 .sys{grid-area:sys;justify-content:flex-end;align-self:center;gap:10px;font-size:8.5px}
+  .fmt-a5 .sys input{width:11px;height:11px}
+  .fmt-a5 .dials{grid-area:dials;grid-template-columns:1fr 1fr;gap:0}
+  .fmt-a5 .dial svg{max-width:46mm}
+  .fmt-a5 .dial .cap{font-size:7.5px}
+  .fmt-a5 table{grid-area:table}
+  .fmt-a5 thead th{padding:1.5px;font-size:9.5px}
+  .fmt-a5 thead tr.eye th{font-size:7.5px}
+  .fmt-a5 tr.rowlbl td{padding:1px;font-size:8px}
+  .fmt-a5 td.c input,.fmt-a5 td.c select{padding:4.5px 1px;font-size:11px}
+  .fmt-a5 .pr{flex-wrap:nowrap}.fmt-a5 .pr .pbase{min-width:0}.fmt-a5 .pr .psel,.fmt-a5 .pr input.man{width:16mm}
+  .fmt-a5 .prism td{padding:2px 5px;font-size:9.5px}
+  .fmt-a5 .pr select,.fmt-a5 .pr input.man{font-size:9.5px;padding:1px}
+  .fmt-a5 .notes{grid-area:notes}
+  .fmt-a5 .notes span,.fmt-a5 .notes label{font-size:10px}
+  .fmt-a5 .notes textarea{font-size:10px;line-height:16px;min-height:32px;background:repeating-linear-gradient(transparent 0 15px,var(--line) 15px 16px)}
+  .fmt-a5 .foot{grid-area:foot}
+  .fmt-a5 .centro{font-size:10px;padding:4px 9px 4px 8px;border-radius:7px}
+  .fmt-a5 .sign{margin-top:6mm;font-size:10px;min-width:55mm}
+  .fmt-a5 .cutline{display:block;position:absolute;left:0;right:0;top:140mm;border-top:1px dashed #888;text-align:center}
+  .fmt-a5 .cutline span{position:relative;top:-6px;background:#fff;padding:0 6px;font-size:8px;color:#666}
+  input::placeholder,textarea::placeholder{color:transparent!important}
+  select.line{appearance:none;-webkit-appearance:none}
+  td.c select{background-image:none}
+  .date .cal{display:none}
+  .pr select{appearance:none;-webkit-appearance:none;border-bottom-color:transparent}
+  .axis{stroke:#000}
+}
+</style>
+
+<div class="wrap">
+  <div class="toolbar">
+    <button class="primary" id="btnNew" type="button">Nuova ricetta</button>
+    <button class="primary" id="btnSave" type="button">Salva</button>
+    <button class="primary" id="btnPrint" type="button" hidden>Stampa ricetta</button>
+    <button id="btnArch" type="button">Archivio ricette</button>
+    <button id="btnHead" type="button">Modifica intestazione</button>
+    <span class="sp"></span>
+    <span class="hint" id="hint">Scegli i valori dai menu; per un valore fuori elenco usa "Oltre…" in fondo al menu</span>
+  </div>
+
+  <div class="editor" id="editor" hidden>
+    <label>Nome<input id="h-name"></label>
+    <label>Qualifica<input id="h-role"></label>
+    <label>Iscrizione albo<input id="h-albo"></label>
+    <label>Codice fiscale<input id="h-cf"></label>
+    <label>Struttura (piè di pagina)<input id="h-centro"></label>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <section class="archive" id="archive" hidden>
+    <div class="arch-top">
+      <input id="arch-q" type="search" placeholder="Cerca paziente…" aria-label="Cerca paziente">
+      <span class="hint" id="arch-count"></span>
+    </div>
+    <div class="arch-list" id="arch-list"></div>
+    <div class="arch-foot">
+      <span class="folder" id="folderBox" hidden>
+        <button type="button" id="btnFolder">Scegli cartella sul PC</button>
+        <span class="hint" id="folderName">Nessuna cartella: le ricette restano nell'archivio di questo browser</span>
+      </span>
+      <label class="filebtn">Apri ricetta da file<input type="file" id="fileIn" accept=".json,application/json" hidden></label>
+    </div>
+  </section>
+
+  <form class="sheet" id="sheet" autocomplete="off">
+    <div class="head">
+      <div class="doc">
+        <span class="name" id="d-name"></span>
+        <span id="d-role"></span>
+        <span id="d-albo"></span>
+        <span id="d-cf"></span>
+      </div>
+      <div class="patient">
+        <select class="line sal" id="p-sal">
+          <option>Egr. Sig.</option><option>Gent.le Sig.ra</option><option>Egr.Sig./Gent.le Sig.ra</option>
+        </select>
+        <input class="line" id="p-name" placeholder="Cognome e nome del paziente">
+      </div>
+    </div>
+
+    <h1 class="rxtitle">RICETTA LENTI</h1>
+
+    <div class="date"><span>DATA</span><input class="line" id="p-date-it" inputmode="numeric" placeholder="gg/mm/aaaa" aria-label="Data (gg/mm/aaaa)" autocomplete="off"><button type="button" class="cal" id="btnCal" aria-label="Scegli la data dal calendario" title="Calendario"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><input type="date" id="p-date" class="date-iso" tabindex="-1" aria-hidden="true"></div>
+
+    <div class="sys">
+      <label><input type="checkbox" id="sys-int"> INTERNAZIONALE</label>
+      <label><input type="checkbox" id="sys-tabo" checked> TABO</label>
+    </div>
+
+    <div class="dials">
+      <div class="dial"><svg id="dialOD" viewBox="0 0 224 122" role="img" aria-label="Asse occhio destro"></svg><span class="cap">OCCHIO DESTRO</span><span class="val" id="valOD"></span></div>
+      <div class="dial"><svg id="dialOS" viewBox="0 0 224 122" role="img" aria-label="Asse occhio sinistro"></svg><span class="cap">OCCHIO SINISTRO</span><span class="val" id="valOS"></span></div>
+    </div>
+
+    <table>
+      <thead>
+        <tr class="eye"><th colspan="3">OCCHIO DESTRO</th><th colspan="3" class="sep">OCCHIO SINISTRO</th></tr>
+        <tr><th>Sf</th><th>Cil</th><th>Asse</th><th class="sep">Sf</th><th>Cil</th><th>Asse</th></tr>
+      </thead>
+      <tbody id="rx"></tbody>
+      <tbody class="prism">
+        <tr data-sec="prism">
+          <td colspan="3"><div class="pr"><span>PRISMA</span><select id="pr-od" class="psel" aria-label="Prisma occhio destro, diottrie prismatiche"></select><select id="pr-od-base" class="pbase" aria-label="Prisma occhio destro, base"></select></div></td>
+          <td colspan="3" class="sep"><div class="pr"><span>PRISMA</span><select id="pr-os" class="psel" aria-label="Prisma occhio sinistro, diottrie prismatiche"></select><select id="pr-os-base" class="pbase" aria-label="Prisma occhio sinistro, base"></select><button type="button" class="rowx" data-x="prism" title="Togli la riga del prisma dalla ricetta">✕ togli</button></div></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="restore" id="restore" hidden><span>Righe tolte dalla ricetta:</span><span id="restore-list"></span></div>
+    <span hidden><input type="checkbox" id="hide-dist"><input type="checkbox" id="hide-pc"><input type="checkbox" id="hide-lett"><input type="checkbox" id="hide-prism"></span>
+
+    <div class="adds">
+      <div class="add">Addizione per P.C. <select id="add-pc" class="addsel"></select> <button type="button" id="ap-pc">Applica</button></div>
+      <div class="add">Addizione per lettura <select id="add" class="addsel"></select> <button type="button" id="ap-lett">Applica</button></div>
+      <span class="add">"Applica" copia la riga per distanza aggiungendo l'addizione; poi puoi modificare liberamente ogni valore</span>
+    </div>
+
+    <div class="notes"><div class="notes-top"><label for="notes">Annotazioni:</label><span class="note-tipi" id="note-tipi" role="group" aria-label="Tipo di occhiale (puoi sceglierne più di uno)"></span><input type="hidden" id="note-tipo"></div><textarea id="notes" rows="3"></textarea></div>
+
+    <div class="foot">
+      <span class="centro" id="d-centro"></span>
+      <span class="sign" id="d-sign"></span>
+    </div>
+  </form>
+  <div class="cutline" aria-hidden="true"><span>✂ taglia qui</span></div>
+</div>
+
+<script>
+(function(){
+  const DEF={name:"Dr. Marco Bianchi",role:"Specialista in Oftalmologia",albo:"Albo dei medici Varese n. 3455",cf:"C.F. BNCMRC57H28L319I",centro:"Centro Polispecialistico Beccaria"};
+  const KEY="ricetta-lenti-intestazione";
+  let head=Object.assign({},DEF);
+  try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)head=Object.assign(head,s)}catch(e){}
+
+  const $=id=>document.getElementById(id);
+  function renderHead(){
+    for(const k in DEF){$("d-"+k).textContent=head[k];$("h-"+k).value=head[k]}
+    // Facility name on stacked lines, one word per line, as on the printed pad
+    const c=$("d-centro");c.textContent="";head.centro.trim().split(/\s+/).filter(Boolean).forEach(w=>{const sp=document.createElement("span");sp.textContent=w;c.appendChild(sp)});c.hidden=!head.centro.trim();
+    const n=head.name.trim().replace(/^(dr|dott)\.?\s*/i,"");
+    $("d-sign").textContent=n?"Dr. "+n:"";
+  }
+  for(const k in DEF){$("h-"+k).addEventListener("input",e=>{head[k]=e.target.value;renderHead();try{localStorage.setItem(KEY,JSON.stringify(head))}catch(err){}})}
+  $("btnHead").addEventListener("click",()=>{const ed=$("editor");ed.hidden=!ed.hidden;$("btnHead").textContent=ed.hidden?"Modifica intestazione":"Chiudi intestazione"});
+  renderHead();
+
+  // Prescription grid
+  const rows=[["dist","PER DISTANZA"],["pc","PER P.C."],["lett","PER LETTURA"]];
+  const cols=["od-sf","od-cil","od-ax","os-sf","os-cil","os-ax"];
+  const tb=$("rx");
+  const parse=v=>{const n=parseFloat(String(v).replace(/[−–]/g,"-").replace(",","."));return isNaN(n)?null:n};
+  const fmtD=n=>{n=Math.round(n*4)/4;const s=Math.abs(n).toFixed(2).replace(".",",");return n>0?"+"+s:n<0?"−"+s:"0,00"};
+  // Diopter menu: +15,00 … +0,25, (blank), 0,00, −0,25 … −15,00 — blank sits next to 0 so the list opens around zero
+  // negatives on top (in red), then 0, then positives
+  let dOpts="";
+  for(let q=60;q>=1;q--)dOpts+=`<option class="neg">${fmtD(-q/4)}</option>`;
+  dOpts+=`<option value="" selected></option><option>0,00</option>`;
+  for(let q=1;q<=60;q++)dOpts+=`<option>${fmtD(q/4)}</option>`;
+  // Addition menus: +0,25 … +4,00
+  document.querySelectorAll("select.addsel").forEach(s=>{
+    let h=`<option value=""></option>`;for(let q=1;q<=16;q++)h+=`<option>${fmtD(q/4)}</option>`;s.innerHTML=h;
+  });
+  // Prism menus: 1 … 10 prism dioptres, base direction
+  document.querySelectorAll("select.psel").forEach(s=>{
+    let h=`<option value=""></option>`;for(let q=1;q<=10;q++)h+=`<option value="${q}">${q} Δ</option>`;s.innerHTML=h;
+  });
+  document.querySelectorAll("select.pbase").forEach(s=>{
+    s.innerHTML=`<option value=""></option>`+["superiore","inferiore","interna","esterna"].map(b=>`<option value="${b}">base ${b}</option>`).join("");
+  });
+  // Axis menu: 0 … 180 every 5°
+  let aOpts=`<option value="" selected></option>`;
+  for(let a=0;a<=180;a+=5)aOpts+=`<option value="${a}">${a}°</option>`;
+  rows.forEach(([r,l])=>{
+    tb.insertAdjacentHTML("beforeend",`<tr class="rowlbl" data-sec="${r}"><td colspan="6">${l}<button type="button" class="rowx" data-x="${r}" title="Togli questa riga dalla ricetta">✕ togli</button></td></tr>`);
+    const tr=document.createElement("tr");tr.dataset.sec=r;
+    cols.forEach((c,i)=>{
+      const ax=c.endsWith("ax"),id=`${r}-${c}`,cls=`c${i===3?" sep":""}`;
+      if(ax){tr.insertAdjacentHTML("beforeend",`<td class="${cls}"><select id="${id}" class="asel" aria-label="${l} ${c}">${aOpts}</select></td>`);return}
+      tr.insertAdjacentHTML("beforeend",`<td class="${cls}"><select id="${id}" class="dsel" aria-label="${l} ${c}">${dOpts}</select></td>`);
+    });
+    tb.appendChild(tr);
+  });
+  // Every menu ends with "Oltre…": it swaps the menu for a typed value; emptying the typed value brings the menu back
+  const MENUS="select.dsel, select.asel, select.addsel, select.psel";
+  document.querySelectorAll(MENUS).forEach(s=>{
+    const ax=s.classList.contains("asel"),pr=s.classList.contains("psel");
+    if(s.classList.contains("dsel")){
+      // diopter menus: "Oltre" at both ends, above +15,00 and below −15,00
+      const on=new Option("Oltre −15,00…","altro");on.className="neg";
+      s.add(on,0);
+      s.add(new Option("Oltre +15,00…","altro"));
+    }else s.add(new Option("Oltre…","altro"));
+    const m=document.createElement("input");
+    Object.assign(m,{id:s.id+"-man",className:"man",hidden:true,placeholder:ax?"es. 87":pr?"es. 12":"es. −16,00"});
+    m.inputMode=ax?"numeric":"decimal";m.dataset.kind=ax?"ax":pr?"p":"d";m.setAttribute("aria-label",(s.getAttribute("aria-label")||s.id)+" valore manuale");
+    s.after(m);
+  });
+  function syncMan(){
+    document.querySelectorAll(MENUS).forEach(s=>{
+      const m=$(s.id+"-man");if(!m)return;
+      const on=s.value==="altro";s.hidden=on;m.hidden=!on;if(!on)m.value="";
+    });
+  }
+  document.querySelectorAll(MENUS).forEach(s=>s.addEventListener("change",()=>{syncMan();if(s.value==="altro")$(s.id+"-man").focus();drawAll()}));
+  document.querySelectorAll("input.man").forEach(m=>{
+    m.addEventListener("blur",()=>{normalize(m);if(!m.value.trim()){$(m.id.replace(/-man$/,"")).value="";syncMan()}drawAll()});
+    m.addEventListener("input",()=>drawAll());
+  });
+  // Read / write a menu cell whatever its form (menu value or typed value)
+  function getD(id){const s=$(id);return s.value==="altro"?($(id+"-man").value||""):s.value}
+  function setD(id,v){
+    const s=$(id);v=v==null?"":String(v);
+    if(!v){s.value="";syncMan();return}
+    const n=parse(v);
+    if(n!==null)v=s.classList.contains("asel")?String(Math.round(n)):s.classList.contains("psel")?String(Math.abs(n)).replace(".",","):fmtD(n);
+    if([...s.options].some(o=>o.value===v&&o.value!=="altro")){s.value=v;syncMan();return}
+    s.value="altro";syncMan();$(id+"-man").value=v;
+  }
+  const setA=(s,v)=>setD(s.id,v);
+  function normalize(el){
+    const raw=el.value.trim();if(!raw)return;
+    const n=parse(raw);if(n===null)return;
+    if(el.dataset.kind==="p"){el.value=String(Math.abs(n)).replace(".",",")+" Δ";return}
+    if(el.dataset.kind==="ax"){let a=Math.round(n);if(a<0||a>180)a=((a%180)+180)%180;el.value=String(a)}
+    else el.value=fmtD(n);
+  }
+  document.querySelectorAll("td.c input").forEach(el=>{
+    el.addEventListener("blur",()=>{normalize(el);drawAll()});
+    el.addEventListener("input",drawAll);
+  });
+
+  // Additions → P.C. and reading rows: filled only when you press "Applica"; manual edits are never overwritten afterwards
+  function applyRow(addId,row){
+    const n=parse(getD(addId));if(n===null)return;
+    if($("hide-"+row).checked)setHide(row,false);
+    setD(addId,fmtD(n));
+    ["od","os"].forEach(e=>{
+      const sf=getD(`dist-${e}-sf`),cil=getD(`dist-${e}-cil`),ax=getD(`dist-${e}-ax`);
+      setD(`${row}-${e}-sf`,sf?fmtD((parse(sf)||0)+n):fmtD(n));
+      setD(`${row}-${e}-cil`,cil);
+      setA($(`${row}-${e}-ax`),ax);
+    });
+    drawAll();
+  }
+  function applyAdd(){applyRow("add-pc","pc");applyRow("add","lett")}
+  $("ap-pc").addEventListener("click",()=>applyRow("add-pc","pc"));
+  $("ap-lett").addEventListener("click",()=>applyRow("add","lett"));
+
+  // TABO / Internazionale as exclusive choice
+  $("sys-int").addEventListener("change",e=>{if(e.target.checked)$("sys-tabo").checked=false;drawAll()});
+  $("sys-tabo").addEventListener("change",e=>{if(e.target.checked)$("sys-int").checked=false;drawAll()});
+
+  // Axis dials (scale printed 180 on the left, 0 on the right)
+  const CX=112,CY=112,R1=92,R2=78,R3=70;
+  const pt=(a,r)=>[CX+r*Math.cos(a*Math.PI/180),CY-r*Math.sin(a*Math.PI/180)];
+  // Internazionale: OS scale mirrored (0 on the left, 180 on the right)
+  const isMirror=e=>e==="os"&&$("sys-int").checked;
+  function baseDial(svg,mirror){
+    let h=`<path class="arc" d="M${CX-R1} ${CY} A${R1} ${R1} 0 0 1 ${CX+R1} ${CY}"/><path class="arc" d="M${CX-R3} ${CY} A${R3} ${R3} 0 0 1 ${CX+R3} ${CY}"/><line class="tk big" x1="${CX-R1}" y1="${CY}" x2="${CX+R1}" y2="${CY}"/>`;
+    for(let a=0;a<=180;a+=5){const big=a%10===0;const[x1,y1]=pt(a,big?R3:R2);const[x2,y2]=pt(a,R1);h+=`<line class="tk${big?" big":""}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}
+    for(let a=0;a<=180;a+=20){const[x,y]=pt(a,R1+9);h+=`<text class="lbl" x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle">${mirror?180-a:a}</text>`}
+    h+=`<line class="tk big" x1="${CX}" y1="${CY-4}" x2="${CX}" y2="${CY+4}"/><g class="ax"></g>`;
+    svg.innerHTML=h;
+  }
+  function axisFor(e){for(const r of ["dist","pc","lett"]){const v=parse(getD(`${r}-${e}-ax`));if(v!==null&&v>=0&&v<=180)return Math.round(v)}return null}
+  // Italian date: visible dd/mm/yyyy field, ISO value kept in the hidden #p-date for saving and sorting
+  function isoToIt(v){if(!v)return"";const[y,m,d]=v.split("-");return d&&m&&y?`${d}/${m}/${y}`:""}
+  function itToIso(t){
+    const m=String(t).trim().match(/^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{2}|\d{4})$/);if(!m)return null;
+    let y=+m[3];if(y<100)y+=2000;const d=+m[1],mo=+m[2];const dt=new Date(y,mo-1,d);
+    if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+    return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  }
+  function syncDate(force){const t=$("p-date-it");if(t&&(force||document.activeElement!==t))t.value=isoToIt($("p-date").value)}
+  // Negative values shown in red, in the menus and in typed values
+  function paintNeg(){
+    document.querySelectorAll("select.dsel").forEach(s=>{
+      const m=$(s.id+"-man");const v=s.value==="altro"?(m?m.value:""):s.value;
+      const neg=/^[−\-]/.test(v.trim());s.classList.toggle("neg",neg&&s.value!=="altro");if(m)m.classList.toggle("neg",neg);
+    });
+  }
+  function drawAll(){
+    syncDate();paintNeg();if(!adding)renderTipi();
+    [["od","dialOD","valOD"],["os","dialOS","valOS"]].forEach(([e,sid,vid])=>{
+      const svg=$(sid),m=isMirror(e);
+      if(svg.dataset.mirror!==String(m)){baseDial(svg,m);svg.dataset.mirror=String(m)}
+      const g=svg.querySelector(".ax");const a=axisFor(e);
+      if(a===null){g.innerHTML="";$(vid).textContent="";return}
+      const ga=m?180-a:a;
+      const[x,y]=pt(ga,R1);const[x0,y0]=pt(ga+180,ga===0||ga===180?R1:0);
+      g.innerHTML=`<line class="axis" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+      $(vid).textContent="asse "+a+"°";
+    });
+  }
+
+  // Remove / restore a section (distanza, P.C., lettura, prisma): hidden rows disappear from screen and print, and are saved with the prescription
+  const SECN={dist:"Per distanza",pc:"Per P.C.",lett:"Per lettura",prism:"Prisma"};
+  function applyHide(){
+    const gone=[];
+    Object.keys(SECN).forEach(k=>{const h=$("hide-"+k).checked;document.querySelectorAll(`tr[data-sec="${k}"]`).forEach(tr=>tr.classList.toggle("gone",h));if(h)gone.push(k)});
+    $("restore").hidden=!gone.length;
+    $("restore-list").innerHTML=gone.map(k=>`<button type="button" data-back="${k}">+ ${SECN[k]}</button>`).join(" ");
+  }
+  function setHide(k,v){$("hide-"+k).checked=v;applyHide()}
+  document.addEventListener("click",e=>{
+    const x=e.target.closest("[data-x]");if(x){setHide(x.dataset.x,true);toast(SECN[x.dataset.x]+": tolta dalla ricetta");return}
+    const b=e.target.closest("[data-back]");if(b){setHide(b.dataset.back,false)}
+  });
+
+  // Default text in Annotazioni on every blank prescription (editable or deletable)
+  const NOTE0="MODIFICA VISUS";
+  // Glasses type chips: pick one or more (LONTANO, VICINO, OFFICE, PROGRESSIVI, plus voci aggiunte);
+  // the choice is written on the line under MODIFICA VISUS, e.g. "PROGRESSIVI E LONTANO"; other notes are kept
+  const BASE_TYPES=["LONTANO","VICINO","OFFICE","PROGRESSIVI"];
+  const XKEY="ricetta-lenti-tipi-extra";
+  let extraTypes=[];try{extraTypes=JSON.parse(localStorage.getItem(XKEY)||"[]")}catch(e){}
+  const selTypes=()=>($("note-tipo").value||"").split("|").filter(Boolean);
+  let adding=false;
+  function renderTipi(){
+    const box=$("note-tipi"),sel=selTypes();box.textContent="";
+    BASE_TYPES.concat(extraTypes).forEach(t=>{
+      const b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("aria-pressed",String(sel.includes(t)));b.dataset.tipo=t;b.textContent=t;
+      if(extraTypes.includes(t)){const x=document.createElement("span");x.className="x";x.textContent="×";x.title="Togli questa voce dal menu";x.dataset.delTipo=t;b.appendChild(x)}
+      box.appendChild(b);
+    });
+    if(adding){
+      const i=document.createElement("input");i.id="tipo-new";i.placeholder="nuova voce";i.setAttribute("aria-label","Nuova voce");box.appendChild(i);
+      const ok=document.createElement("button");ok.type="button";ok.className="addv";ok.id="tipo-ok";ok.textContent="Aggiungi";box.appendChild(ok);
+      setTimeout(()=>i.focus(),0);
+    }else{
+      const a=document.createElement("button");a.type="button";a.className="addv";a.id="tipo-add";a.textContent="+ altra voce";box.appendChild(a);
+    }
+  }
+  function writeTipi(newSel){
+    const t=$("notes"),oldLine=selTypes().join(" E ");
+    $("note-tipo").value=newSel.join("|");
+    const rest=t.value.split("\n").filter(l=>{const u=l.trim().toUpperCase();return u&&u!==NOTE0&&u!==oldLine})
+    t.value=[NOTE0].concat(newSel.length?[newSel.join(" E ")]:[],rest).join("\n");
+    renderTipi();
+  }
+  function addTipo(){
+    const v=(($("tipo-new")||{}).value||"").trim().toUpperCase().replace(/\|/g,"");
+    adding=false;
+    if(v&&!BASE_TYPES.includes(v)&&!extraTypes.includes(v)){extraTypes.push(v);try{localStorage.setItem(XKEY,JSON.stringify(extraTypes))}catch(e){}toast("Voce aggiunta: "+v)}
+    renderTipi();
+  }
+  $("note-tipi").addEventListener("click",e=>{
+    const d=e.target.closest("[data-del-tipo]");
+    if(d){e.stopPropagation();const t=d.dataset.delTipo;extraTypes=extraTypes.filter(x=>x!==t);try{localStorage.setItem(XKEY,JSON.stringify(extraTypes))}catch(err){}
+      if(selTypes().includes(t))writeTipi(selTypes().filter(x=>x!==t));else renderTipi();return}
+    const c=e.target.closest("[data-tipo]");
+    if(c){const t=c.dataset.tipo,sel=selTypes();writeTipi(sel.includes(t)?sel.filter(x=>x!==t):sel.concat(t));return}
+    if(e.target.id==="tipo-add"){adding=true;renderTipi();return}
+    if(e.target.id==="tipo-ok")addTipo();
+  });
+  $("note-tipi").addEventListener("keydown",e=>{if(e.target.id==="tipo-new"){if(e.key==="Enter"){e.preventDefault();addTipo()}else if(e.key==="Escape"){adding=false;renderTipi()}}});
+  function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+  // New prescription: clears everything in one click (patient, lenses, additions, prism, notes); "Annulla" restores for a few seconds
+  let undoData=null,undoId=null,undoT=null;
+  function clearSheet(){
+    document.querySelectorAll("#sheet input:not([type=checkbox]):not([type=date]), #sheet textarea").forEach(i=>{i.value="";i.dataset.auto=""});
+    document.querySelectorAll("select.dsel, select.asel, select.addsel, select.psel, select.pbase").forEach(s=>s.value="");syncMan();
+    $("sys-tabo").checked=true;$("sys-int").checked=false;$("p-sal").selectedIndex=0;
+    Object.keys(SECN).forEach(k=>$("hide-"+k).checked=false);applyHide();
+    $("p-date").value=today();$("notes").value=NOTE0;currentId=null;drawAll();
+  }
+  $("btnNew").addEventListener("click",()=>{
+    undoData=collect();undoId=currentId;
+    clearSheet();renderArch();$("p-name").focus();
+    const t=$("toast");t.innerHTML='Foglio svuotato <button type="button" id="btnUndo">Annulla</button>';t.classList.add("on","act");
+    $("btnUndo").onclick=()=>{fill(undoData);currentId=undoId;renderArch();t.classList.remove("on","act")};
+    clearTimeout(tt);clearTimeout(undoT);undoT=setTimeout(()=>t.classList.remove("on","act"),6000);
+  });
+
+  // ===== Archive =====
+  const AKEY="ricetta-lenti-archivio";
+  let currentId=null;
+  const fieldEls=()=>[...document.querySelectorAll("#sheet [id], .adds input[id]")].filter(el=>/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)&&el.type!=="file");
+  function collect(){const d={};fieldEls().forEach(el=>{d[el.id]=el.type==="checkbox"?el.checked:el.value});return d}
+  function fill(d){
+    fieldEls().forEach(el=>{
+      if(!(el.id in d))return;
+      if(el.type==="checkbox")el.checked=!!d[el.id];
+      else if(el.matches(MENUS))setD(el.id,d[el.id]==="altro"?d[el.id+"-man"]:d[el.id]);
+      else if(!el.classList.contains("man"))el.value=d[el.id];
+    });
+    syncMan();drawAll();applyHide();
+    const pnm=document.getElementById("p-name");if(pnm&&pnm.value)pnm.value=pnm.value.toLocaleLowerCase("it").replace(/\s+/g," ").trim().replace(/(^|[\s'’\-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  }
+  function loadArch(){try{return JSON.parse(localStorage.getItem(AKEY)||"[]")}catch(e){return[]}}
+  function storeArch(a){try{localStorage.setItem(AKEY,JSON.stringify(a));return true}catch(e){return false}}
+  const fmtDate=s=>{if(!s)return"senza data";const[y,m,d]=s.split("-");return`${d}/${m}/${y}`};
+  let tt;function toast(msg){const t=$("toast");t.classList.remove("act");t.textContent=msg;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+
+  function renderArch(){
+    const q=$("arch-q").value.trim().toLowerCase();
+    const all=loadArch().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.saved-a.saved);
+    const list=all.filter(r=>!q||r.name.toLowerCase().includes(q));
+    $("arch-count").textContent=all.length===1?"1 ricetta salvata":all.length+" ricette salvate";
+    const box=$("arch-list");box.innerHTML="";
+    if(!list.length){box.innerHTML=`<div class="empty">${all.length?"Nessun paziente corrisponde alla ricerca.":"Nessuna ricetta salvata. Compila il foglio e premi Salva."}</div>`;return}
+    list.forEach(r=>{
+      const row=document.createElement("div");row.className="arow"+(r.id===currentId?" cur":"");
+      row.innerHTML=`<span class="who"></span><span class="when">${fmtDate(r.date)}</span><button type="button" class="open">Apri</button>${inFrame?"":'<button type="button" class="dl">Scarica</button>'}<button type="button" class="del">Elimina</button>`;
+      const dl=row.querySelector(".dl");if(dl)dl.onclick=()=>{download(r);toast("File scaricato nella cartella Download")};
+      row.querySelector(".who").textContent=r.name||"(senza nome)";
+      row.querySelector(".open").onclick=()=>{fill(r.data);currentId=r.id;renderArch();window.scrollTo({top:$("sheet").offsetTop-10,behavior:"smooth"});toast("Ricetta aperta: "+(r.name||""))};
+      const del=row.querySelector(".del");let armedDel=null;
+      del.onclick=()=>{
+        if(!armedDel){del.textContent="Conferma";del.classList.add("armed");armedDel=setTimeout(()=>{armedDel=null;del.textContent="Elimina";del.classList.remove("armed")},3000);return}
+        clearTimeout(armedDel);storeArch(loadArch().filter(x=>x.id!==r.id));if(currentId===r.id)currentId=null;renderArch();toast("Ricetta eliminata")};
+      box.appendChild(row);
+    });
+  }
+  $("arch-q").addEventListener("input",renderArch);
+  $("btnArch").addEventListener("click",()=>{const a=$("archive");a.hidden=!a.hidden;$("btnArch").textContent=a.hidden?"Archivio ricette":"Chiudi archivio";if(!a.hidden)renderArch()});
+
+  // Optional folder on the PC (Chrome/Edge, file opened from desktop)
+  let dirHandle=null;
+  let inFrame=true;try{inFrame=window.self!==window.top}catch(e){}
+  const canFolder=!inFrame&&"showDirectoryPicker" in window&&"indexedDB" in window;
+  function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("ricetta-lenti",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+  async function kv(key,val){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction("kv",val===undefined?"readonly":"readwrite");const st=tx.objectStore("kv");const r=val===undefined?st.get(key):st.put(val,key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+  function showFolder(){$("folderName").textContent=dirHandle?"Cartella: "+dirHandle.name+" (ogni Salva scrive anche un file qui)":"Nessuna cartella: le ricette restano nell'archivio di questo browser"}
+  if(!inFrame){
+    $("folderBox").hidden=false;
+    if(!canFolder){
+      $("btnFolder").hidden=true;
+      $("folderName").textContent="Questo browser non permette di scegliere una cartella: usa Chrome o Edge, oppure il pulsante Scarica accanto a ogni ricetta";
+    }else{
+      kv("dir").then(h=>{if(h){dirHandle=h;showFolder()}}).catch(()=>{});
+      $("btnFolder").addEventListener("click",async()=>{
+        let h;
+        try{h=await window.showDirectoryPicker({mode:"readwrite"})}
+        catch(e){
+          if(e.name==="AbortError")return;
+          const msg=(e.name==="SecurityError"||e.name==="NotAllowedError")
+            ?"Il browser non permette di usare questa cartella. Crea una sottocartella, per esempio Documenti\\Ricette, e scegli quella."
+            :"Errore nella scelta della cartella ("+e.name+": "+e.message+")";
+          $("folderName").textContent=msg;toast("Cartella non impostata");return;
+        }
+        try{const p=await h.requestPermission({mode:"readwrite"});if(p!=="granted"){$("folderName").textContent="Permesso di scrittura negato: riprova e scegli Consenti / Modifica file";return}}catch(e){}
+        dirHandle=h;showFolder();toast("Cartella impostata: "+h.name);
+        try{await kv("dir",h)}catch(e){$("folderName").textContent="Cartella: "+h.name+" (da riscegliere a ogni apertura del file)"}
+      });
+    }
+  }
+  function download(rec){
+    const blob=new Blob([JSON.stringify({tipo:"ricetta-lenti",...rec},null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${safeName(rec.name)} - ${rec.date||"senza data"}.json`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  const safeName=s=>(s||"Senza nome").replace(/[\\/:*?"<>|]/g,"").trim();
+  async function writeFile(rec){
+    if(!dirHandle)return false;
+    try{
+      let p=await dirHandle.queryPermission({mode:"readwrite"});
+      if(p!=="granted")p=await dirHandle.requestPermission({mode:"readwrite"});
+      if(p!=="granted")return false;
+      const fh=await dirHandle.getFileHandle(`${safeName(rec.name)} - ${rec.date||"senza data"}.json`,{create:true});
+      const w=await fh.createWritable();await w.write(JSON.stringify({tipo:"ricetta-lenti",...rec},null,2));await w.close();return true;
+    }catch(e){return false}
+  }
+
+  $("btnSave").addEventListener("click",async()=>{
+    document.querySelectorAll("input.man").forEach(normalize);
+    const pnEl=$("p-name");pnEl.dispatchEvent(new Event("blur"));
+    const data=collect(),name=data["p-name"].trim(),date=data["p-date"];
+    if(!name){toast("Inserisci il nome del paziente prima di salvare");pnEl.focus();return}
+    const arch=loadArch();
+    let rec=currentId&&arch.find(r=>r.id===currentId);
+    if(rec&&rec.name===name&&rec.date===date){Object.assign(rec,{data,saved:Date.now()})}
+    else{rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,date,saved:Date.now(),data};arch.push(rec)}
+    currentId=rec.id;
+    const okLocal=storeArch(arch);
+    const okFile=await writeFile(rec);
+    renderArch();
+    toast(okLocal?(okFile?"Salvata nell'archivio e nella cartella "+dirHandle.name:"Ricetta salvata: "+name):"Salvataggio non riuscito: il browser blocca l'archivio");
+  });
+
+  $("fileIn").addEventListener("change",e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.data)throw 0;fill(o.data);
+      const arch=loadArch();if(!arch.some(x=>x.id===o.id)){arch.push({id:o.id||Date.now().toString(36),name:o.name||o.data["p-name"]||"",date:o.date||o.data["p-date"]||"",saved:o.saved||Date.now(),data:o.data});storeArch(arch)}
+      currentId=o.id||null;renderArch();toast("Ricetta aperta da file")}catch(err){toast("Il file non è una ricetta salvata da questa pagina")}};
+    r.readAsText(f);e.target.value="";
+  });
+
+  $("sheet").addEventListener("submit",e=>e.preventDefault());
+
+  // Patient name: capital initial on every word (also after ' and -), e.g. "d'angelo rossi-bianchi" → "D'Angelo Rossi-Bianchi"
+  const caps=s=>s.replace(/(^|[\s'’\-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+  const pn=$("p-name");
+  pn.addEventListener("input",()=>{const p=pn.selectionStart,q=pn.selectionEnd;pn.value=caps(pn.value);try{pn.setSelectionRange(p,q)}catch(e){}});
+  pn.addEventListener("blur",()=>{pn.value=caps(pn.value.toLocaleLowerCase("it").replace(/\s+/g," ").trim())});
+
+  // Print button: works when the file is opened directly in a browser; inside the online viewer printing is blocked, so show the shortcut instead
+  let framed=true;try{framed=window.self!==window.top}catch(e){framed=true}
+  if(!framed){
+    $("btnPrint").hidden=false;
+    $("btnPrint").addEventListener("click",()=>{document.querySelectorAll("input.man").forEach(normalize);window.print()});
+  }else{
+    $("hint").textContent="Per stampare: Ctrl+P (Cmd+P su Mac), oppure apri il file dal desktop e usa il pulsante Stampa";
+  }
+  // Print format A4 / A5: sets the page size and scales the sheet; remembered on this PC
+  const FKEY="ricetta-lenti-formato";
+  const pageStyle=document.createElement("style");document.head.appendChild(pageStyle);
+  function setFmt(f){
+    // A5: printed on A4 paper, landscape A5 in the top half, ready to cut along the dashed line
+    pageStyle.textContent=f==="A5"
+      ?"@media print{@page{size:A4 portrait;margin:8mm}}"
+      :"@media print{@page{size:A4 portrait;margin:14mm}}";
+    document.body.classList.toggle("fmt-a5",f==="A5");
+    try{localStorage.setItem(FKEY,f)}catch(e){}
+  }
+  // A5 option removed: always print on A4
+  setFmt("A4");
+  window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="p")document.querySelectorAll("input.man").forEach(normalize)});
+
+  // Opens on a blank sheet with today's date
+  $("p-date").value=today();$("notes").value=NOTE0;drawAll();applyHide();
+  $("p-date").addEventListener("change",()=>syncDate(true));
+  $("p-date-it").addEventListener("blur",()=>{
+    const t=$("p-date-it"),v=t.value.trim();
+    if(!v){$("p-date").value="";return}
+    const iso=itToIso(v);
+    if(iso)$("p-date").value=iso;else toast("Data non valida: scrivila come gg/mm/aaaa, per esempio 03/12/2026");
+    syncDate(true);
+  });
+  $("p-date-it").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur()}});
+  $("btnCal").addEventListener("click",()=>{const d=$("p-date");try{d.showPicker()}catch(e){$("p-date-it").focus()}});
+
+  // Prescription sent from the Cartella Oculistica: link ending in #rx.<base64url JSON> fills patient and distance correction
+  function fromHash(){
+    const h=location.hash.slice(1);if(!h.startsWith("rx."))return;
+    try{
+      let b=h.slice(3).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
+      const bytes=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+      const d=JSON.parse(new TextDecoder().decode(bytes));
+      clearSheet();fill(d);
+      if(d["p-name"]){pn.value=caps(pn.value)}
+      currentId=null;renderArch();
+      toast("Ricetta compilata dalla cartella: "+(d["p-name"]||""));
+    }catch(e){toast("Il collegamento dalla cartella non è valido")}
+    try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  }
+  fromHash();
+  window.addEventListener("hashchange",fromHash);
+})();
+</script>
+
+</body></html>
