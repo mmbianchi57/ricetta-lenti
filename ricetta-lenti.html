@@ -407,7 +407,7 @@ tr.gone{display:none}
   let aOpts=`<option value="" selected></option>`;
   for(let a=0;a<=180;a+=5)aOpts+=`<option value="${a}">${a}°</option>`;
   rows.forEach(([r,l])=>{
-    tb.insertAdjacentHTML("beforeend",`<tr class="rowlbl" data-sec="${r}"><td colspan="6">${l}<button type="button" class="rowx" data-x="${r}" title="Togli questa riga dalla ricetta">✕ togli</button></td></tr>`);
+    tb.insertAdjacentHTML("beforeend",`<tr class="rowlbl" data-sec="${r}"><td colspan="6">${l}</td></tr>`);
     const tr=document.createElement("tr");tr.dataset.sec=r;
     cols.forEach((c,i)=>{
       const ax=c.endsWith("ax"),id=`${r}-${c}`,cls=`c${i===3?" sep":""}`;
