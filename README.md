@@ -22,3 +22,7 @@ Modulo di prescrizione occhiali compilabile e stampabile su un foglio A4.
 ## Nota sui dati
 
 Le ricette salvate restano solo sul PC dove sono state compilate (browser o cartella scelta): non vengono caricate su GitHub né su internet.
+
+## Modulo vuoto
+
+`ricetta-lenti-vuota.html` è la stessa ricetta con la tabella (Sf, Cil, Asse), il prisma e le addizioni lasciati in bianco, da compilare a mano dopo la stampa. Intestazione, medici, paziente, data e annotazioni funzionano come nella versione completa.
