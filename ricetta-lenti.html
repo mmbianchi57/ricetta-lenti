@@ -297,7 +297,7 @@ tr.gone{display:none}
       <tbody class="prism">
         <tr data-sec="prism">
           <td colspan="3"><div class="pr"><span>PRISMA</span><select id="pr-od" class="psel" aria-label="Prisma occhio destro, diottrie prismatiche"></select><select id="pr-od-base" class="pbase" aria-label="Prisma occhio destro, base"></select></div></td>
-          <td colspan="3" class="sep"><div class="pr"><span>PRISMA</span><select id="pr-os" class="psel" aria-label="Prisma occhio sinistro, diottrie prismatiche"></select><select id="pr-os-base" class="pbase" aria-label="Prisma occhio sinistro, base"></select><button type="button" class="rowx" data-x="prism" title="Togli la riga del prisma dalla ricetta">✕ togli</button></div></td>
+          <td colspan="3" class="sep"><div class="pr"><span>PRISMA</span><select id="pr-os" class="psel" aria-label="Prisma occhio sinistro, diottrie prismatiche"></select><select id="pr-os-base" class="pbase" aria-label="Prisma occhio sinistro, base"></select></div></td>
         </tr>
       </tbody>
     </table>
@@ -606,7 +606,7 @@ tr.gone{display:none}
     document.querySelectorAll("select.dsel, select.asel, select.addsel, select.psel, select.pbase").forEach(s=>s.value="");syncMan();
     $("sys-tabo").checked=true;$("sys-int").checked=false;$("p-sal").selectedIndex=0;$("p-medico").value=head.name;
     Object.keys(SECN).forEach(k=>$("hide-"+k).checked=false);applyHide();
-    $("p-date").value=today();$("notes").value=NOTE0;currentId=null;drawAll();
+    $("p-date").value="";$("notes").value=NOTE0;currentId=null;drawAll();
   }
   $("btnNew").addEventListener("click",()=>{
     undoData=collect();undoId=currentId;
@@ -766,7 +766,8 @@ tr.gone{display:none}
   window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="p")document.querySelectorAll("input.man").forEach(normalize)});
 
   // Opens on a blank sheet with today's date
-  $("p-date").value=today();$("notes").value=NOTE0;drawAll();applyHide();
+  // no automatic date: it is written by hand or picked from the calendar
+  $("p-date").value="";$("notes").value=NOTE0;drawAll();applyHide();
   $("p-date").addEventListener("change",()=>syncDate(true));
   $("p-date-it").addEventListener("blur",()=>{
     const t=$("p-date-it"),v=t.value.trim();
