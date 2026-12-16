@@ -25,4 +25,4 @@ Le ricette salvate restano solo sul PC dove sono state compilate (browser o cart
 
 ## Modulo vuoto
 
-`ricetta-lenti-vuota.html` è la stessa ricetta con la tabella (Sf, Cil, Asse), il prisma e le addizioni lasciati in bianco, da compilare a mano dopo la stampa. Intestazione, medici, paziente e data funzionano come nella versione completa; le annotazioni partono vuote, senza testo automatico.
+`ricetta-lenti-vuota.html` è la stessa ricetta con la tabella (Sf, Cil, Asse), il prisma e le addizioni lasciati in bianco, da compilare a mano dopo la stampa. Non ha salvataggio né archivio: si sceglie il medico, si scrive il nome del paziente e si stampa. Data, Internazionale/TABO e annotazioni restano vuoti, da compilare a mano.
