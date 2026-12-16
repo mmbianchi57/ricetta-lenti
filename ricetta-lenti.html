@@ -277,7 +277,7 @@ tr.gone{display:none}
 
     <h1 class="rxtitle">RICETTA LENTI</h1>
 
-    <div class="date"><span>DATA</span><input class="line" id="p-date-it" inputmode="numeric" placeholder="gg/mm/aaaa" aria-label="Data (gg/mm/aaaa)" autocomplete="off"><button type="button" class="cal" id="btnCal" aria-label="Scegli la data dal calendario" title="Calendario"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><input type="date" id="p-date" class="date-iso" tabindex="-1" aria-hidden="true"></div>
+    <div class="date"><span>DATA</span><input class="line" id="p-date-it" inputmode="numeric" placeholder="gg/mm/aaaa" aria-label="Data (gg/mm/aaaa)" autocomplete="off"><input type="date" id="p-date" class="date-iso" tabindex="-1" aria-hidden="true"></div>
 
     <div class="sys">
       <label><input type="checkbox" id="sys-int"> INTERNAZIONALE</label>
@@ -778,7 +778,7 @@ tr.gone{display:none}
     syncDate(true);
   });
   $("p-date-it").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur()}});
-  $("btnCal").addEventListener("click",()=>{const d=$("p-date");try{d.showPicker()}catch(e){$("p-date-it").focus()}});
+
 
   // Prescription sent from the Cartella Oculistica: link ending in #rx.<base64url JSON> fills patient and distance correction
   function fromHash(){
