@@ -282,7 +282,7 @@ tr.gone{display:none}
 
     <div class="sys">
       <label><input type="checkbox" id="sys-int"> INTERNAZIONALE</label>
-      <label><input type="checkbox" id="sys-tabo" checked> TABO</label>
+      <label><input type="checkbox" id="sys-tabo"> TABO</label>
     </div>
 
     <div class="dials">
@@ -593,7 +593,7 @@ document.body.classList.add("blank");
   function clearSheet(){
     document.querySelectorAll("#sheet input:not([type=checkbox]):not([type=date]), #sheet textarea").forEach(i=>{i.value="";i.dataset.auto=""});
     document.querySelectorAll("select.dsel, select.asel, select.addsel, select.psel, select.pbase").forEach(s=>s.value="");syncMan();
-    $("sys-tabo").checked=true;$("sys-int").checked=false;$("p-sal").selectedIndex=0;$("p-medico").value=head.name;
+    $("sys-tabo").checked=false;$("sys-int").checked=false;$("p-sal").selectedIndex=0;$("p-medico").value=head.name;
     Object.keys(SECN).forEach(k=>$("hide-"+k).checked=false);applyHide();
     $("p-date").value=today();$("notes").value=NOTE0;currentId=null;drawAll();
   }
