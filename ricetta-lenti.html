@@ -275,8 +275,8 @@ tr.gone{display:none}
     </div>
 
     <div class="dials">
-      <div class="dial"><svg id="dialOD" viewBox="0 0 224 122" role="img" aria-label="Asse occhio destro"></svg><span class="cap">OCCHIO DESTRO</span><span class="val" id="valOD"></span></div>
-      <div class="dial"><svg id="dialOS" viewBox="0 0 224 122" role="img" aria-label="Asse occhio sinistro"></svg><span class="cap">OCCHIO SINISTRO</span><span class="val" id="valOS"></span></div>
+      <div class="dial"><svg id="dialOD" viewBox="-16 -20 256 142" role="img" aria-label="Asse occhio destro"></svg><span class="cap">OCCHIO DESTRO</span><span class="val" id="valOD"></span></div>
+      <div class="dial"><svg id="dialOS" viewBox="-16 -20 256 142" role="img" aria-label="Asse occhio sinistro"></svg><span class="cap">OCCHIO SINISTRO</span><span class="val" id="valOS"></span></div>
     </div>
 
     <table>
@@ -441,11 +441,18 @@ tr.gone{display:none}
   const pt=(a,r)=>[CX+r*Math.cos(a*Math.PI/180),CY-r*Math.sin(a*Math.PI/180)];
   // Internazionale: OS scale mirrored (0 on the left, 180 on the right)
   const isMirror=e=>e==="os"&&$("sys-int").checked;
-  function baseDial(svg,mirror){
+  // OS dial also has an outer ring with the reversed scale (0 left, 180 right) above the 180–0 crown
+  function baseDial(svg,mirror,outer){
     let h=`<path class="arc" d="M${CX-R1} ${CY} A${R1} ${R1} 0 0 1 ${CX+R1} ${CY}"/><path class="arc" d="M${CX-R3} ${CY} A${R3} ${R3} 0 0 1 ${CX+R3} ${CY}"/><line class="tk big" x1="${CX-R1}" y1="${CY}" x2="${CX+R1}" y2="${CY}"/>`;
     for(let a=0;a<=180;a+=5){const big=a%10===0;const[x1,y1]=pt(a,big?R3:R2);const[x2,y2]=pt(a,R1);h+=`<line class="tk${big?" big":""}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}
     for(let a=0;a<=180;a+=20){const[x,y]=pt(a,R1+9);h+=`<text class="lbl" x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle">${mirror?180-a:a}</text>`}
     h+=`<line class="tk big" x1="${CX}" y1="${CY-4}" x2="${CX}" y2="${CY+4}"/><g class="ax"></g>`;
+    if(outer){
+      const RO=R1+15;
+      h+=`<path class="arc" d="M${CX-RO} ${CY} A${RO} ${RO} 0 0 1 ${CX+RO} ${CY}"/>`;
+      for(let a=0;a<=180;a+=10){const[x1,y1]=pt(a,RO);const[x2,y2]=pt(a,RO+(a%20===0?6:4));h+=`<line class="tk${a%20===0?" big":""}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}
+      for(let a=0;a<=180;a+=20){const end=a===0||a===180;const[x,y]=pt(a,RO+(end?3:13));h+=`<text class="lbl" x="${x.toFixed(1)}" y="${(y+(end?-11:3)).toFixed(1)}" text-anchor="${end?(a===0?"start":"end"):"middle"}">${mirror?a:180-a}</text>`}
+    }
     svg.innerHTML=h;
   }
   function axisFor(e){for(const r of ["dist","pc","lett"]){const v=parse(getD(`${r}-${e}-ax`));if(v!==null&&v>=0&&v<=180)return Math.round(v)}return null}
@@ -469,7 +476,7 @@ tr.gone{display:none}
     syncDate();paintNeg();if(!adding)renderTipi();
     [["od","dialOD","valOD"],["os","dialOS","valOS"]].forEach(([e,sid,vid])=>{
       const svg=$(sid),m=isMirror(e);
-      if(svg.dataset.mirror!==String(m)){baseDial(svg,m);svg.dataset.mirror=String(m)}
+      if(svg.dataset.mirror!==String(m)){baseDial(svg,m,e==="os");svg.dataset.mirror=String(m)}
       const g=svg.querySelector(".ax");const a=axisFor(e);
       if(a===null){g.innerHTML="";$(vid).textContent="";return}
       const ga=m?180-a:a;
