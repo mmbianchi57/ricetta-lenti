@@ -35,6 +35,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .fmt input{accent-color:var(--accent);margin:0}
 
 .editor{background:var(--paper);border:1px solid var(--hair);border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.doc [contenteditable]{border-radius:3px;outline-offset:2px;cursor:text}
+.doc [contenteditable]:hover{background:var(--accent-soft)}
+.doc [contenteditable]:focus{outline:2px solid var(--accent);background:transparent}
 .medsel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .medsel select{font:inherit;font-size:14px;color:var(--ink);padding:7px 8px;border:1px solid var(--hair);border-radius:6px;background:var(--paper);max-width:220px}
 .ed-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
@@ -343,15 +346,29 @@ document.body.classList.add("blank");
     for(const k in DEF){$("d-"+k).textContent=head[k];$("h-"+k).value=head[k]}
     // Facility name on stacked lines, one word per line, as on the printed pad
     const c=$("d-centro");c.textContent="";head.centro.trim().split(/\s+/).filter(Boolean).forEach(w=>{const sp=document.createElement("span");sp.textContent=w;c.appendChild(sp)});c.hidden=!head.centro.trim();
-    const n=head.name.trim().replace(/^(dr|dott)\.?\s*/i,"");
-    $("d-sign").textContent=n?"Dr. "+n:"";
+    renderSign();
     const sel=$("medico");sel.textContent="";
     meds.forEach((m,i)=>sel.add(new Option(m.name.trim()||"(medico senza nome)",String(i))));sel.add(new Option("+ Aggiungi medico…","new"));sel.value=String(curMed);
     $("btnMedDel").disabled=meds.length<2;
     if($("p-medico"))$("p-medico").value=head.name;
   }
+  // Signature = the doctor's name exactly as in the header; "Dr. " is added only if the name has no title
+  function renderSign(){
+    const n=(head.name||"").trim();
+    $("d-sign").textContent=!n?"":/^(dr|dott|prof)\b\.?/i.test(n)?n:"Dr. "+n;
+  }
   function setMed(i){curMed=i;head=meds[i];saveMeds();renderHead()}
   for(const k in DEF){$("h-"+k).addEventListener("input",e=>{head[k]=e.target.value;renderHead();saveMeds()})}
+  // The header lines can also be edited by clicking on them directly; the signature and the doctor menu follow
+  ["name","role","albo","cf"].forEach(k=>{
+    const el=$("d-"+k);el.contentEditable="plaintext-only";el.spellcheck=false;el.title="Clicca per modificare";
+    el.addEventListener("input",()=>{
+      head[k]=el.textContent.replace(/\s+/g," ");$("h-"+k).value=head[k];renderSign();saveMeds();
+      if(k==="name"){const o=$("medico").options[curMed];if(o)o.text=head.name.trim()||"(medico senza nome)";$("p-medico").value=head.name}
+    });
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}});
+    el.addEventListener("blur",()=>renderHead());
+  });
   $("medico").addEventListener("change",e=>{if(e.target.value==="new"){newMed();return}setMed(+e.target.value);toast("Medico: "+(head.name||""))});
   $("btnMedNew").addEventListener("click",()=>newMed());
   function newMed(){
