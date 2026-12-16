@@ -35,6 +35,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .fmt input{accent-color:var(--accent);margin:0}
 
 .editor{background:var(--paper);border:1px solid var(--hair);border-radius:8px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.medsel{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.medsel select{font:inherit;font-size:14px;color:var(--ink);padding:7px 8px;border:1px solid var(--hair);border-radius:6px;background:var(--paper);max-width:220px}
+.ed-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.ed-actions #btnMedDel.armed{border-color:#b3261e;color:#b3261e}
 .editor label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .editor input{font:inherit;font-size:15px;text-transform:none;letter-spacing:0;padding:7px 9px;border:1px solid var(--hair);border-radius:5px;background:var(--field);color:var(--ink)}
 
@@ -219,6 +223,7 @@ tr.gone{display:none}
     <button class="primary" id="btnSave" type="button">Salva</button>
     <button class="primary" id="btnPrint" type="button" hidden>Stampa ricetta</button>
     <button id="btnArch" type="button">Archivio ricette</button>
+    <label class="medsel">Medico <select id="medico" aria-label="Medico che firma la ricetta"></select></label>
     <button id="btnHead" type="button">Modifica intestazione</button>
     <span class="sp"></span>
     <span class="hint" id="hint">Scegli i valori dai menu; per un valore fuori elenco usa "Oltre…" in fondo al menu</span>
@@ -230,6 +235,7 @@ tr.gone{display:none}
     <label>Iscrizione albo<input id="h-albo"></label>
     <label>Codice fiscale<input id="h-cf"></label>
     <label>Struttura (piè di pagina)<input id="h-centro"></label>
+    <div class="ed-actions"><button type="button" id="btnMedNew">+ Nuovo medico</button><button type="button" id="btnMedDel">Elimina questo medico</button></div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -275,8 +281,8 @@ tr.gone{display:none}
     </div>
 
     <div class="dials">
-      <div class="dial"><svg id="dialOD" viewBox="-16 -20 256 142" role="img" aria-label="Asse occhio destro"></svg><span class="cap">OCCHIO DESTRO</span><span class="val" id="valOD"></span></div>
-      <div class="dial"><svg id="dialOS" viewBox="-16 -20 256 142" role="img" aria-label="Asse occhio sinistro"></svg><span class="cap">OCCHIO SINISTRO</span><span class="val" id="valOS"></span></div>
+      <div class="dial"><svg id="dialOD" viewBox="-26 -26 276 148" role="img" aria-label="Asse occhio destro"></svg><span class="cap">OCCHIO DESTRO</span><span class="val" id="valOD"></span></div>
+      <div class="dial"><svg id="dialOS" viewBox="-26 -26 276 148" role="img" aria-label="Asse occhio sinistro"></svg><span class="cap">OCCHIO SINISTRO</span><span class="val" id="valOS"></span></div>
     </div>
 
     <table>
@@ -301,7 +307,7 @@ tr.gone{display:none}
       <span class="add">"Applica" copia la riga per distanza aggiungendo l'addizione; poi puoi modificare liberamente ogni valore</span>
     </div>
 
-    <div class="notes"><div class="notes-top"><label for="notes">Annotazioni:</label><span class="note-tipi" id="note-tipi" role="group" aria-label="Tipo di occhiale (puoi sceglierne più di uno)"></span><input type="hidden" id="note-tipo"></div><textarea id="notes" rows="3"></textarea></div>
+    <div class="notes"><div class="notes-top"><label for="notes">Annotazioni:</label><span class="note-tipi" id="note-tipi" role="group" aria-label="Tipo di occhiale (puoi sceglierne più di uno)"></span><input type="hidden" id="note-tipo"><input type="hidden" id="p-medico"></div><textarea id="notes" rows="3"></textarea></div>
 
     <div class="foot">
       <span class="centro" id="d-centro"></span>
@@ -315,8 +321,16 @@ tr.gone{display:none}
 (function(){
   const DEF={name:"Dr. Marco Bianchi",role:"Specialista in Oftalmologia",albo:"Albo dei medici Varese n. 3455",cf:"C.F. BNCMRC57H28L319I",centro:"Centro Polispecialistico Beccaria"};
   const KEY="ricetta-lenti-intestazione";
-  let head=Object.assign({},DEF);
-  try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)head=Object.assign(head,s)}catch(e){}
+  // Several doctors: each with name, qualifica, albo, C.F. and struttura; the chosen one fills the header and signature
+  const MKEY="ricetta-lenti-medici",SKEY="ricetta-lenti-medico-scelto";
+  let meds=null;try{meds=JSON.parse(localStorage.getItem(MKEY)||"null")}catch(e){}
+  if(!Array.isArray(meds)||!meds.length){
+    let first=Object.assign({},DEF);try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)first=Object.assign(first,s)}catch(e){}
+    meds=[first];
+  }
+  let curMed=0;try{curMed=Math.min(meds.length-1,Math.max(0,+localStorage.getItem(SKEY)||0))}catch(e){}
+  let head=meds[curMed];
+  function saveMeds(){try{localStorage.setItem(MKEY,JSON.stringify(meds));localStorage.setItem(SKEY,String(curMed))}catch(e){}}
 
   const $=id=>document.getElementById(id);
   function renderHead(){
@@ -325,8 +339,27 @@ tr.gone{display:none}
     const c=$("d-centro");c.textContent="";head.centro.trim().split(/\s+/).filter(Boolean).forEach(w=>{const sp=document.createElement("span");sp.textContent=w;c.appendChild(sp)});c.hidden=!head.centro.trim();
     const n=head.name.trim().replace(/^(dr|dott)\.?\s*/i,"");
     $("d-sign").textContent=n?"Dr. "+n:"";
+    const sel=$("medico");sel.textContent="";
+    meds.forEach((m,i)=>sel.add(new Option(m.name.trim()||"(medico senza nome)",String(i))));sel.add(new Option("+ Aggiungi medico…","new"));sel.value=String(curMed);
+    $("btnMedDel").disabled=meds.length<2;
+    if($("p-medico"))$("p-medico").value=head.name;
   }
-  for(const k in DEF){$("h-"+k).addEventListener("input",e=>{head[k]=e.target.value;renderHead();try{localStorage.setItem(KEY,JSON.stringify(head))}catch(err){}})}
+  function setMed(i){curMed=i;head=meds[i];saveMeds();renderHead()}
+  for(const k in DEF){$("h-"+k).addEventListener("input",e=>{head[k]=e.target.value;renderHead();saveMeds()})}
+  $("medico").addEventListener("change",e=>{if(e.target.value==="new"){newMed();return}setMed(+e.target.value);toast("Medico: "+(head.name||""))});
+  $("btnMedNew").addEventListener("click",()=>newMed());
+  function newMed(){
+    meds.push({name:"Dr. ",role:head.role||"",albo:"",cf:"C.F. ",centro:head.centro||""});
+    setMed(meds.length-1);const ed=$("editor");ed.hidden=false;$("btnHead").textContent="Chiudi intestazione";
+    const i=$("h-name");i.focus();i.setSelectionRange(i.value.length,i.value.length);toast("Nuovo medico: scrivi i suoi dati");
+  }
+  let armedMed=null;
+  $("btnMedDel").addEventListener("click",()=>{
+    const b=$("btnMedDel");if(meds.length<2)return;
+    if(!armedMed){b.textContent="Conferma: elimina "+(head.name||"medico");b.classList.add("armed");armedMed=setTimeout(()=>{armedMed=null;b.textContent="Elimina questo medico";b.classList.remove("armed")},3500);return}
+    clearTimeout(armedMed);armedMed=null;b.textContent="Elimina questo medico";b.classList.remove("armed");
+    const gone=head.name;meds.splice(curMed,1);setMed(Math.max(0,curMed-1));toast("Medico eliminato: "+gone);
+  });
   $("btnHead").addEventListener("click",()=>{const ed=$("editor");ed.hidden=!ed.hidden;$("btnHead").textContent=ed.hidden?"Modifica intestazione":"Chiudi intestazione"});
   renderHead();
 
@@ -451,7 +484,7 @@ tr.gone{display:none}
       const RO=R1+15;
       h+=`<path class="arc" d="M${CX-RO} ${CY} A${RO} ${RO} 0 0 1 ${CX+RO} ${CY}"/>`;
       for(let a=0;a<=180;a+=10){const[x1,y1]=pt(a,RO);const[x2,y2]=pt(a,RO+(a%20===0?6:4));h+=`<line class="tk${a%20===0?" big":""}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}
-      for(let a=0;a<=180;a+=20){const end=a===0||a===180;const[x,y]=pt(a,RO+(end?3:13));h+=`<text class="lbl" x="${x.toFixed(1)}" y="${(y+(end?-11:3)).toFixed(1)}" text-anchor="${end?(a===0?"start":"end"):"middle"}">${mirror?a:180-a}</text>`}
+      for(let a=0;a<=180;a+=20){const[x,y]=pt(a,RO+16);h+=`<text class="lbl" x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="middle">${mirror?a:180-a}</text>`}
     }
     svg.innerHTML=h;
   }
@@ -554,7 +587,7 @@ tr.gone{display:none}
   function clearSheet(){
     document.querySelectorAll("#sheet input:not([type=checkbox]):not([type=date]), #sheet textarea").forEach(i=>{i.value="";i.dataset.auto=""});
     document.querySelectorAll("select.dsel, select.asel, select.addsel, select.psel, select.pbase").forEach(s=>s.value="");syncMan();
-    $("sys-tabo").checked=true;$("sys-int").checked=false;$("p-sal").selectedIndex=0;
+    $("sys-tabo").checked=true;$("sys-int").checked=false;$("p-sal").selectedIndex=0;$("p-medico").value=head.name;
     Object.keys(SECN).forEach(k=>$("hide-"+k).checked=false);applyHide();
     $("p-date").value=today();$("notes").value=NOTE0;currentId=null;drawAll();
   }
@@ -578,6 +611,9 @@ tr.gone{display:none}
       else if(el.matches(MENUS))setD(el.id,d[el.id]==="altro"?d[el.id+"-man"]:d[el.id]);
       else if(!el.classList.contains("man"))el.value=d[el.id];
     });
+    // a saved prescription brings back the doctor who signed it, if still in the list
+    if(d["p-medico"]){const i=meds.findIndex(m=>m.name===d["p-medico"]);if(i>=0&&i!==curMed)setMed(i)}
+    $("p-medico").value=head.name;
     syncMan();drawAll();applyHide();
     const pnm=document.getElementById("p-name");if(pnm&&pnm.value)pnm.value=pnm.value.toLocaleLowerCase("it").replace(/\s+/g," ").trim().replace(/(^|[\s'’\-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
   }
