@@ -28,6 +28,18 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--p
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .hint{font-size:13px;color:var(--muted)}
 .cutline{display:none}
+.dup{display:none}
+.fmt{display:inline-flex;align-items:center;border:1px solid var(--hair);border-radius:6px;background:var(--paper);overflow:hidden;font-size:14px}
+.fmt-l{padding:0 8px 0 10px;color:var(--muted);font-size:13px}
+.fmt label{display:flex;align-items:center;gap:4px;padding:7px 10px;cursor:pointer;border-left:1px solid var(--hair)}
+.fmt label:has(input:checked){background:var(--accent-soft);font-weight:600}
+.fmt input{accent-color:var(--accent);margin:0}
+@media print{
+  /* two A5 copies side by side on A4 landscape, dashed cut line in the middle */
+  .fmt-2a5 .wrap{display:flex;flex-direction:row;align-items:flex-start;max-width:none}
+  .fmt-2a5 .sheet{flex:0 0 auto;width:184mm;zoom:.74}
+  .fmt-2a5 .dup{display:block;margin-left:4.5mm;padding-left:4.5mm;border-left:1px dashed #666;min-height:196mm}
+}
 .fmt{display:inline-flex;align-items:center;border:1px solid var(--hair);border-radius:6px;background:var(--paper);overflow:hidden;font-size:14px}
 .fmt-l{padding:0 8px 0 10px;color:var(--muted);font-size:13px}
 .fmt label{display:flex;align-items:center;gap:4px;padding:7px 10px;cursor:pointer;border-left:1px solid var(--hair)}
@@ -231,6 +243,7 @@ tr.gone{display:none}
   <div class="toolbar">
     <button class="primary" id="btnNew" type="button">Nuova ricetta</button>
     <button class="primary" id="btnSave" type="button">Salva</button>
+    <span class="fmt" role="group" aria-label="Formato di stampa"><span class="fmt-l">Stampa</span><label><input type="radio" name="fmt" value="A4" id="fmt-a4"> A4</label><label title="Due copie A5 affiancate su un foglio A4 orizzontale"><input type="radio" name="fmt" value="2A5" id="fmt-2a5"> 2 × A5</label></span>
     <button class="primary" id="btnPrint" type="button" hidden>Stampa ricetta</button>
     <button id="btnArch" type="button">Archivio ricette</button>
     <label class="medsel">Medico <select id="medico" aria-label="Medico che firma la ricetta"></select></label>
@@ -324,6 +337,7 @@ tr.gone{display:none}
       <span class="sign" id="d-sign"></span>
     </div>
   </form>
+  <div class="dup" id="dup" aria-hidden="true"></div>
   <div class="cutline" aria-hidden="true"><span>✂ taglia qui</span></div>
 </div>
 
@@ -758,19 +772,33 @@ document.body.classList.add("blank");
   }else{
     $("hint").textContent="Per stampare: Ctrl+P (Cmd+P su Mac), oppure apri il file dal desktop e usa il pulsante Stampa";
   }
-  // Print format A4 / A5: sets the page size and scales the sheet; remembered on this PC
-  const FKEY="ricetta-lenti-formato";
+  // Print format: one A4 sheet, or two A5 copies side by side on an A4 landscape sheet; remembered on this PC
+  const FKEY="ricetta-vuota-formato";
   const pageStyle=document.createElement("style");document.head.appendChild(pageStyle);
   function setFmt(f){
-    // A5: printed on A4 paper, landscape A5 in the top half, ready to cut along the dashed line
-    pageStyle.textContent=f==="A5"
-      ?"@media print{@page{size:A4 portrait;margin:8mm}}"
+    pageStyle.textContent=f==="2A5"
+      ?"@media print{@page{size:A4 landscape;margin:6mm}}"
       :"@media print{@page{size:A4 portrait;margin:14mm}}";
-    document.body.classList.toggle("fmt-a5",f==="A5");
+    document.body.classList.toggle("fmt-2a5",f==="2A5");
+    $(f==="2A5"?"fmt-2a5":"fmt-a4").checked=true;
     try{localStorage.setItem(FKEY,f)}catch(e){}
   }
-  // A5 option removed: always print on A4
-  setFmt("A4");
+  let f0="2A5";try{f0=localStorage.getItem(FKEY)||"2A5"}catch(e){}
+  setFmt(f0);
+  document.querySelectorAll("input[name=fmt]").forEach(r=>r.addEventListener("change",()=>{setFmt(r.value);toast(r.value==="2A5"?"Stampa: due A5 affiancati su A4 orizzontale":"Stampa: un foglio A4")}));
+  // Second copy for the double print: a clone of the sheet with the same values, built just before printing
+  function buildDup(){
+    const box=$("dup");box.textContent="";
+    if(!document.body.classList.contains("fmt-2a5"))return;
+    const src=$("sheet"),c=src.cloneNode(true);
+    const a=src.querySelectorAll("input,select,textarea"),b=c.querySelectorAll("input,select,textarea");
+    a.forEach((el,i)=>{const d=b[i];if(!d)return;if(el.type==="checkbox")d.checked=el.checked;else if(el.tagName==="SELECT")d.selectedIndex=el.selectedIndex;else d.value=el.value});
+    c.removeAttribute("id");c.querySelectorAll("[id]").forEach(el=>{if(el.id!=="p-name"&&el.id!=="p-sal")el.removeAttribute("id")});  // keep these two: their look is styled by id
+    c.querySelectorAll("[contenteditable]").forEach(el=>el.removeAttribute("contenteditable"));
+    box.appendChild(c);
+  }
+  window.addEventListener("beforeprint",buildDup);
+  window.addEventListener("afterprint",()=>{$("dup").textContent=""});
   window.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="p")document.querySelectorAll("input.man").forEach(normalize)});
 
   // Opens on a blank sheet with today's date
