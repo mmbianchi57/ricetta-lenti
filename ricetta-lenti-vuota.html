@@ -75,6 +75,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 input.line,select.line{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 2px;width:100%}
 select.line{width:auto;border-bottom-color:transparent;padding-left:0;cursor:pointer}
+#p-sal{appearance:none;-webkit-appearance:none;cursor:default;pointer-events:none}
 .rxtitle{margin:28px 0 0;text-align:center;font-size:26px;font-weight:800;letter-spacing:.14em;color:var(--ink);text-wrap:balance}
 .date{display:flex;align-items:baseline;gap:8px;font-weight:700;max-width:280px;position:relative}
 .date input.line{font-weight:400;font-family:var(--f-num);font-variant-numeric:tabular-nums}
@@ -272,8 +273,8 @@ tr.gone{display:none}
         <span id="d-cf"></span>
       </div>
       <div class="patient">
-        <select class="line sal" id="p-sal">
-          <option>Egr. Sig.</option><option>Gent.le Sig.ra</option><option>Egr.Sig./Gent.le Sig.ra</option>
+        <select class="line sal" id="p-sal" tabindex="-1" aria-label="Intestazione al paziente">
+          <option>Egr. Sig./Gent.le Sig.ra</option>
         </select>
         <input class="line" id="p-name" placeholder="Cognome e nome del paziente">
       </div>
