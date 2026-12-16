@@ -218,7 +218,7 @@ tr.gone{display:none}
 /* Blank form: the refraction grid, prism and additions stay empty, to be written by hand */
 .blank td.c select,.blank td.c input,.blank .pr select,.blank .pr input{visibility:hidden}
 .blank td.c{height:46px}
-.blank .adds,.blank .dial .val{display:none}
+.blank .adds,.blank .dial .val,.blank .note-tipi{display:none}
 @media print{.blank td.c{height:10mm}.blank .prism td{height:9mm}}
 </style>
 
@@ -540,7 +540,7 @@ document.body.classList.add("blank");
   });
 
   // Default text in Annotazioni on every blank prescription (editable or deletable)
-  const NOTE0="MODIFICA VISUS";
+  const NOTE0="";  // blank form: no automatic text in Annotazioni
   // Glasses type chips: pick one or more (LONTANO, VICINO, OFFICE, PROGRESSIVI, plus voci aggiunte);
   // the choice is written on the line under MODIFICA VISUS, e.g. "PROGRESSIVI E LONTANO"; other notes are kept
   const BASE_TYPES=["LONTANO","VICINO","OFFICE","PROGRESSIVI"];
