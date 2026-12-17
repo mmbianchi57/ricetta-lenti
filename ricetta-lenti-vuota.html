@@ -243,7 +243,6 @@ tr.gone{display:none}
   <div class="toolbar">
     <button class="primary" id="btnNew" type="button">Nuova ricetta</button>
     <button class="primary" id="btnSave" type="button">Salva</button>
-    <span class="fmt" role="group" aria-label="Formato di stampa"><span class="fmt-l">Stampa</span><label><input type="radio" name="fmt" value="A4" id="fmt-a4"> A4</label><label title="Due copie A5 affiancate su un foglio A4 orizzontale"><input type="radio" name="fmt" value="2A5" id="fmt-2a5"> 2 × A5</label></span>
     <button class="primary" id="btnPrint" type="button" hidden>Stampa ricetta</button>
     <button id="btnArch" type="button">Archivio ricette</button>
     <label class="medsel">Medico <select id="medico" aria-label="Medico che firma la ricetta"></select></label>
@@ -780,12 +779,10 @@ document.body.classList.add("blank");
       ?"@media print{@page{size:A4 landscape;margin:6mm}}"
       :"@media print{@page{size:A4 portrait;margin:14mm}}";
     document.body.classList.toggle("fmt-2a5",f==="2A5");
-    $(f==="2A5"?"fmt-2a5":"fmt-a4").checked=true;
     try{localStorage.setItem(FKEY,f)}catch(e){}
   }
-  let f0="2A5";try{f0=localStorage.getItem(FKEY)||"2A5"}catch(e){}
-  setFmt(f0);
-  document.querySelectorAll("input[name=fmt]").forEach(r=>r.addEventListener("change",()=>{setFmt(r.value);toast(r.value==="2A5"?"Stampa: due A5 affiancati su A4 orizzontale":"Stampa: un foglio A4")}));
+  // Only one print format: two A5 copies side by side on A4 landscape
+  setFmt("2A5");
   // Second copy for the double print: a clone of the sheet with the same values, built just before printing
   function buildDup(){
     const box=$("dup");box.textContent="";

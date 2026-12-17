@@ -25,4 +25,4 @@ Le ricette salvate restano solo sul PC dove sono state compilate (browser o cart
 
 ## Modulo vuoto
 
-`ricetta-lenti-vuota.html` è la stessa ricetta con la tabella (Sf, Cil, Asse), il prisma e le addizioni lasciati in bianco, da compilare a mano dopo la stampa. Non ha salvataggio né archivio: si sceglie il medico, si scrive il nome del paziente e si stampa. Data, Internazionale/TABO e annotazioni restano vuoti, da compilare a mano. In alto si sceglie la stampa: un foglio A4, oppure **2 × A5** (due copie affiancate su un A4 orizzontale, con la linea di taglio al centro).
+`ricetta-lenti-vuota.html` è la stessa ricetta con la tabella (Sf, Cil, Asse), il prisma e le addizioni lasciati in bianco, da compilare a mano dopo la stampa. Non ha salvataggio né archivio: si sceglie il medico, si scrive il nome del paziente e si stampa. Data, Internazionale/TABO e annotazioni restano vuoti, da compilare a mano. Si stampa sempre in **2 × A5**: due copie affiancate su un foglio A4 orizzontale, con la linea di taglio al centro.
